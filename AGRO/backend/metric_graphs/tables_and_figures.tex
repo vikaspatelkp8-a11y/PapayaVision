@@ -1,0 +1,147 @@
+% ==============================================================================
+% AgroVision IEEE Transactions Publication Tables (Trained Models Benchmark)
+% ==============================================================================
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+% --- TABLE III: PAPAYA DATASET STATISTICS ---
+\begin{table}[htbp]
+\centering
+\caption{\textsc{Papaya Dataset Statistics}}
+\label{tab:dataset_statistics}
+\begin{tabular}{ll}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Total deduplicated produce images & 4,316 \\
+Train / Validation split & 3,451 / 865 (79.96\% / 20.04\%) \\
+Ripen -- train / val & 1,125 / 282 (total: 1,407) \\
+Unripen -- train / val & 1,196 / 300 (total: 1,496) \\
+Defective -- train / val & 1,130 / 283 (total: 1,413) \\
+Focal-loss class weight -- Ripen & 1.022 \\
+Focal-loss class weight -- Unripen & 0.961 \\
+Focal-loss class weight -- Defective & 1.017 \\
+Cross-class duplicates excluded & 182 images (91 hash groups) \\
+Same-class duplicates removed & 2 images \\
+Image input resolution & $224 \times 224 \times 3$ (RGB) \\
+Target classification tiers & 3 classes (Ripen, Unripen, Defective) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- TABLE IV: TRAINING HYPERPARAMETERS BY MODEL ---
+\begin{table}[htbp]
+\centering
+\caption{\textsc{Training Hyperparameters by Model}}
+\label{tab:hyperparameters}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} & \textbf{MobileNetV2} & \textbf{EfficientNetV2-B2} & \textbf{Baseline CNN} \\
+\midrule
+Epochs & 3+7 (2-stage) & 3+7 (2-stage) & 10 \\
+Batch size & 16 & 16 & 16 \\
+Input size & $224 \times 224 \times 3$ & $224 \times 224 \times 3$ & $224 \times 224 \times 3$ \\
+Loss & Focal ($\gamma=1.5$) & Focal ($\gamma=1.5$) & Focal ($\gamma=1.5$) \\
+LR schedule & Cosine Annealing & Cosine Annealing & Cosine Annealing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- TABLE V: COMPARATIVE MODEL PERFORMANCE ---
+\begin{table}[htbp]
+\centering
+\caption{\textsc{Comparative Model Performance}}
+\label{tab:comparative_performance}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{MobileNetV2} & \textbf{EfficientNetV2-B2} & \textbf{Baseline CNN} \\
+\midrule
+Accuracy & \textbf{98.38\%} & 98.03\% & 95.14\% \\
+Macro F1 & \textbf{0.9838} & 0.9802 & 0.9504 \\
+Weighted F1 & \textbf{0.9838} & 0.9804 & 0.9512 \\
+Latency (ms) & 1.40 & 2.85 & \textbf{0.76} \\
+Params (M) & 2.23 & 8.69 & \textbf{0.39} \\
+Size (MB) & 8.74 & 33.66 & \textbf{1.50} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- TABLE VII: CLASS-WISE CLASSIFICATION PERFORMANCE ---
+\begin{table}[htbp]
+\centering
+\caption{\textsc{Class-Wise Classification Performance}}
+\label{tab:class_wise_performance}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Model} & \textbf{Class} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{Supp.} \\
+\midrule
+\textbf{MobileNetV2} & Ripen & 0.969 & 0.982 & 0.975 & 282 \\
+ & Unripen & 0.987 & 0.983 & 0.985 & 300 \\
+ & Defective & 0.996 & 0.986 & 0.991 & 283 \\
+\textbf{EfficientNetV2-B2} & Ripen & 0.972 & 0.975 & 0.973 & 282 \\
+ & Unripen & 0.983 & 0.987 & 0.985 & 300 \\
+ & Defective & 0.986 & 0.979 & 0.982 & 283 \\
+\textbf{Baseline CNN} & Ripen & 0.941 & 0.908 & 0.924 & 282 \\
+ & Unripen & 0.984 & 1.000 & 0.992 & 300 \\
+ & Defective & 0.927 & 0.943 & 0.935 & 283 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- TABLE VIII: VALIDATION F1-SCORE WITH 95% BOOTSTRAP CONFIDENCE INTERVALS ---
+\begin{table}[htbp]
+\centering
+\caption{\textsc{Validation F1-Score with 95\% Bootstrap Confidence Intervals}}
+\label{tab:validation_f1_ci}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{Macro F1 [95\% CI]} & \textbf{Weighted F1 [95\% CI]} \\
+\midrule
+\textbf{MobileNetV2} & 0.9838 [0.9747, 0.9919] & 0.9838 [0.9747, 0.9919] \\
+\textbf{EfficientNetV2-B2} & 0.9802 [0.9702, 0.9893] & 0.9803 [0.9710, 0.9896] \\
+\textbf{Baseline CNN} & 0.9502 [0.9350, 0.9643] & 0.9511 [0.9361, 0.9652] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- TABLE IX: PER-CLASS F1-SCORE WITH 95% BOOTSTRAP CONFIDENCE INTERVALS ---
+\begin{table}[htbp]
+\centering
+\caption{\textsc{Per-Class F1-Score with 95\% Bootstrap Confidence Intervals}}
+\label{tab:per_class_f1_ci}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Model} & \textbf{Class} & \textbf{F1-score} & \textbf{95\% Bootstrap CI} \\
+\midrule
+\textbf{MobileNetV2} & Ripen & 0.9753 & [0.9613, 0.9875] \\
+ & Unripen & 0.9849 & [0.9741, 0.9937] \\
+ & Defective & 0.9911 & [0.9825, 0.9982] \\
+\textbf{EfficientNetV2-B2} & Ripen & 0.9734 & [0.9590, 0.9861] \\
+ & Unripen & 0.9849 & [0.9744, 0.9935] \\
+ & Defective & 0.9823 & [0.9705, 0.9925] \\
+\textbf{Baseline CNN} & Ripen & 0.9239 & [0.8998, 0.9456] \\
+ & Unripen & 0.9917 & [0.9837, 0.9983] \\
+ & Defective & 0.9350 & [0.9128, 0.9549] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- TABLE X: FIVE-FOLD CROSS-VALIDATION PERFORMANCE ---
+\begin{table}[htbp]
+\centering
+\caption{\textsc{Five-Fold Cross-Validation Performance}}
+\label{tab:kfold_cv_performance}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{MobileNetV2} & \textbf{EfficientNetV2-B2} & \textbf{Baseline CNN} \\
+\midrule
+Accuracy (mean ± SD) & 98.19 ± 0.64% & 98.17 ± 0.69% & 94.93 ± 0.86% \\
+Accuracy 95% CI & [97.40, 98.98]% & [97.31, 99.03]% & [93.86, 95.99]% \\
+Macro F1 (mean ± SD) & 0.9818 ± 0.0064 & 0.9816 ± 0.0070 & 0.9482 ± 0.0090 \\
+Macro F1 95% CI & [0.9739, 0.9898] & [0.9729, 0.9903] & [0.9371, 0.9594] \\
+Weighted F1 (mean ± SD) & 0.9818 ± 0.0064 & 0.9816 ± 0.0070 & 0.9482 ± 0.0090 \\
+Accuracy CV & 0.65% & 0.70% & 0.90% \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,7 @@
+model,class,precision,recall,f1,support
+EfficientNetV2-B2,Ripen,0.9770,0.9680,0.9725,1407
+EfficientNetV2-B2,Unripen,0.9808,0.9886,0.9847,1496
+EfficientNetV2-B2,Defective,0.9873,0.9880,0.9876,1413
+MobileNetV2,Ripen,0.9710,0.9744,0.9727,1407
+MobileNetV2,Unripen,0.9815,0.9913,0.9864,1496
+MobileNetV2,Defective,0.9935,0.9795,0.9865,1413

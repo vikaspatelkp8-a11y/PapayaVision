@@ -1,0 +1,8 @@
+category,name,count,percentage
+class,Ripen,1407,32.59962928637628
+class,Unripen,1496,34.661723818350325
+class,Defective,1413,32.7386468952734
+dataset,total_verified_images,4316,
+dataset,cross_class_duplicate_hashes,91,
+dataset,cross_class_duplicate_files_excluded,182,
+dataset,same_class_duplicate_files_removed,2,

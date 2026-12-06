@@ -1,0 +1,24 @@
+# Python environments and generated files
+.venv/
+venv/
+AGRO/backend/.venv/
+AGRO/backend/venv/
+AGRO/backend/venv2/
+__pycache__/
+*.py[cod]
+
+# Frontend dependencies and build output
+AGRO/frontend/node_modules/
+AGRO/frontend/dist/
+
+# Local inspection data and databases
+uploads/
+AGRO/backend/uploads/
+AGRO/backend/dataset_uploaded/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local training archives and extracted datasets
+agrovision_kaggle_training/
+agrovision_kaggle_training.zip

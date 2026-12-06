@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --papaya-pulp: #f46b1c;
+    --papaya-ripe: #f59e0b;
+    --papaya-leaf: #1b4332;
+  }
+
+  body {
+    @apply text-slate-800 antialiased font-sans selection:bg-orange-500 selection:text-white min-h-screen relative overflow-x-hidden;
+    background-color: #fff9f0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  }
+}
+
+/* Papaya Unique Background Atmosphere */
+.papaya-bg-container {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #fffaf2;
+  background-image: 
+    /* Layer 1: Elegant tropical warm translucent gradient veil */
+    linear-gradient(135deg, rgba(255, 250, 245, 0.90) 0%, rgba(255, 244, 230, 0.86) 30%, rgba(254, 243, 199, 0.82) 65%, rgba(240, 253, 244, 0.88) 100%),
+    /* Layer 2: Papaya fruit & orchard botanical backdrop */
+    url('/papaya-bg.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* Subtle botanical papaya watermark overlay */
+.papaya-watermark-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 15% 20%, rgba(244, 107, 28, 0.08) 0%, transparent 40%),
+                    radial-gradient(circle at 85% 80%, rgba(45, 106, 79, 0.08) 0%, transparent 45%),
+                    radial-gradient(circle at 75% 15%, rgba(245, 158, 11, 0.09) 0%, transparent 35%);
+  z-index: 1;
+}
+
+/* Ambient Animated Papaya Floating Orbs */
+@keyframes floatOrbSlow {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-18px) scale(1.05); }
+}
+
+@keyframes floatOrbReverse {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(22px) scale(1.06); }
+}
+
+.ambient-orb-papaya {
+  position: absolute;
+  top: -80px;
+  right: 5%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 107, 28, 0.16) 0%, rgba(251, 191, 36, 0.08) 50%, transparent 70%);
+  filter: blur(50px);
+  pointer-events: none;
+  animation: floatOrbSlow 10s ease-in-out infinite;
+  z-index: 1;
+}
+
+.ambient-orb-leaf {
+  position: absolute;
+  bottom: -60px;
+  left: 2%;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(45, 106, 79, 0.14) 0%, rgba(16, 185, 129, 0.06) 50%, transparent 70%);
+  filter: blur(55px);
+  pointer-events: none;
+  animation: floatOrbReverse 12s ease-in-out infinite;
+  z-index: 1;
+}
+
+@layer components {
+  .logo-gradient {
+    @apply bg-gradient-to-r from-orange-600 via-amber-600 to-emerald-700 bg-clip-text text-transparent font-bold;
+  }
+
+  .papaya-title-gradient {
+    @apply bg-gradient-to-r from-orange-600 via-amber-600 to-orange-700 bg-clip-text text-transparent font-extrabold;
+  }
+  
+  .glass-card {
+    @apply bg-white/85 backdrop-blur-xl rounded-2xl border border-orange-200/50 shadow-glass transition-all duration-300;
+  }
+
+  .glass-card-hover {
+    @apply hover:border-orange-400/60 hover:shadow-glass-hover hover:-translate-y-1;
+  }
+
+  .btn-primary {
+    @apply relative overflow-hidden bg-gradient-to-r from-orange-600 via-papaya-500 to-amber-600 hover:from-orange-700 hover:via-orange-600 hover:to-amber-700 text-white font-semibold py-2.5 px-5 rounded-xl shadow-md hover:shadow-glow-papaya transition-all duration-200 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none;
+  }
+
+  .btn-secondary {
+    @apply bg-white/90 hover:bg-orange-50/70 text-slate-700 hover:text-orange-900 border border-orange-200/70 hover:border-orange-300 font-semibold py-2.5 px-5 rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2 active:scale-95;
+  }
+
+  .btn-sample {
+    @apply text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all duration-200 flex items-center gap-1.5 shadow-sm active:scale-95;
+  }
+
+  .scanner-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #f97316, #fbbf24, #10b981, transparent);
+    box-shadow: 0 0 16px 4px rgba(244, 107, 28, 0.7);
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .stat-badge {
+    @apply text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1.5;
+  }
+}
+
+/* Custom Papaya Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(254, 243, 199, 0.35);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(244, 107, 28, 0.35);
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 107, 28, 0.65);
+}

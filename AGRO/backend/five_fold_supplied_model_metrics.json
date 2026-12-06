@@ -1,0 +1,29 @@
+{
+  "dataset_total_images": 4316,
+  "source": "Archived fold metrics transcribed from the user's earlier logs; superseded by the completed local five-fold rerun.",
+  "metric_definition_note": "This archived input is no longer used to generate comparison tables. The completed rerun results are stored in five_fold_cv_results.json.",
+  "models": {
+    "efficientnetv2_b2": {
+      "name": "EfficientNetV2-B2",
+      "metric_basis": "Macro average; values transcribed from logs rounded to 2 decimal places",
+      "folds": [
+        {"fold": 1, "accuracy": 0.9676, "precision": 0.9677, "recall": 0.9673, "f1": 0.9672},
+        {"fold": 2, "accuracy": 0.9815, "precision": 0.9816, "recall": 0.9814, "f1": 0.9815},
+        {"fold": 3, "accuracy": 0.9896, "precision": 0.9895, "recall": 0.9896, "f1": 0.9896},
+        {"fold": 4, "accuracy": 0.9803, "precision": 0.9805, "recall": 0.9801, "f1": 0.9802},
+        {"fold": 5, "accuracy": 0.9780, "precision": 0.9781, "recall": 0.9778, "f1": 0.9780}
+      ]
+    },
+    "mobilenet_v2": {
+      "name": "MobileNetV2",
+      "metric_basis": "Macro average; values transcribed from logs rounded to 2 decimal places",
+      "folds": [
+        {"fold": 1, "accuracy": 0.9815, "precision": 0.9818, "recall": 0.9813, "f1": 0.9815},
+        {"fold": 2, "accuracy": 0.9873, "precision": 0.9874, "recall": 0.9872, "f1": 0.9873},
+        {"fold": 3, "accuracy": 0.9815, "precision": 0.9812, "recall": 0.9812, "f1": 0.9812},
+        {"fold": 4, "accuracy": 0.9803, "precision": 0.9806, "recall": 0.9800, "f1": 0.9801},
+        {"fold": 5, "accuracy": 0.9849, "precision": 0.9850, "recall": 0.9849, "f1": 0.9849}
+      ]
+    }
+  }
+}

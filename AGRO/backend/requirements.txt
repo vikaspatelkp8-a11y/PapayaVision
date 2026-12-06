@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+python-multipart
+requests
+torch
+torchvision
+timm
+numpy
+Pillow
+scikit-learn
+opencv-python
+matplotlib
+python-docx
+reportlab

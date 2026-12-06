@@ -1,0 +1,637 @@
+====================================================================================================
+               AGROVISION: DEEP LEARNING & HYBRID COMPUTER VISION SYSTEM ARCHITECTURE
+       PAPAYA IMAGE CLASSIFICATION & HELD-OUT MODEL COMPARISON
+====================================================================================================
+
+Academic Affiliation : RNS Institute of Technology (RNSIT)
+Department           : Department of Information Science and Engineering, Bengaluru, India
+Project Guide        : Divyashree S (Assistant Professor, Dept. of ISE)
+Student Researchers  : Siddling (1RN23IS201), Teju R S (1RN23IS219),
+                       Veeresh (1RN23IS238), Vikas Patel KP (1RN23IS242)
+Target Produce       : Carica papaya (Papaya)
+Classification Classes: Ripen, Unripen, Defective
+
+====================================================================================================
+TABLE OF CONTENTS
+====================================================================================================
+1.  EXECUTIVE SUMMARY & SYSTEM SCOPE
+2.  END-TO-END SYSTEM ARCHITECTURE & FLOW DIAGRAMS
+    2.1 High-Level Architectural Flowchart (ASCII & Pipeline Diagram)
+    2.2 Component & Technology Stack Architecture
+    2.3 Deep Learning & Computer Vision Multi-Stage Processing Pipeline
+3.  DEEP NEURAL NETWORK MODELS ARCHITECTURAL SPECIFICATIONS
+    3.1 Model 1: MobileNetV2 (Edge-Optimized Image Classifier)
+    3.2 Model 2: EfficientNetV2-B2 (Image Classifier; Selected by Validation Metrics)
+    3.3 Auxiliary Model: SSDLite320 MobileNetV3-Large (Object Detector; Not Retrained)
+4.  DATASET COMPOSITION, SPLITS & PREPROCESSING
+    4.1 Supplied Papaya Image Archives
+    4.2 Deduplicated Sample Distribution & Train/Validation Stratification
+    4.3 Data Augmentation & Normalization Pipeline
+5.  TRAINING HYPERPARAMETERS & OPTIMIZATION CONFIGURATION
+    5.1 Hyperparameters Matrix
+    5.2 Two-Phase Transfer Learning Strategy (Warmup + Fine-Tuning)
+    5.3 Weighted Focal Loss Function
+    5.4 Cosine Annealing Learning Rate Schedule
+6.  EMPIRICAL RESULTS & EVALUATION METRICS
+    6.1 Classifier Comparison and Held-Out Results
+    6.2 Per-Class Metrics and Confusion Matrices
+    6.3 Training History and Validation Protocol
+7.  MATHEMATICAL FORMULAS & THEORETICAL FOUNDATIONS
+    7.1 Classification Performance Metrics Formulas (Accuracy, Precision, Recall, F1)
+    7.2 Softmax Activation & Multi-Class Probabilities
+    7.3 Multi-Class Cross-Entropy Loss
+    7.4 Class-Weighted Focal Loss Formulation
+    7.5 Cosine Annealing Learning Rate Formulation
+    7.6 Intersection over Union (IoU) & Mean Average Precision (mAP)
+    7.7 Computer Vision Handcrafted Morphological Feature Formulations
+8.  GENERATED METRIC PLOTS AND TABLES
+9.  CLASSIFICATION LABELS AND LIMITATIONS
+10. DATABASE SCHEMA & API SPECIFICATIONS
+11. VERIFICATION & RUNTIME INSTRUCTIONS
+
+====================================================================================================
+1. EXECUTIVE SUMMARY & SYSTEM SCOPE
+====================================================================================================
+AgroVision is an AI-powered papaya image-classification application with supplementary computer-vision features. Post-harvest produce inspection in developing economies has 
+traditionally relied upon human visual screening, leading to high error rates, subjective grading,
+inconsistent pricing, and catastrophic post-harvest losses (up to 35% in transitional storage).
+
+AgroVision classifies supplied papaya images as Ripen, Unripen, or Defective. MobileNetV2 and
+EfficientNetV2-B2 are trained and compared as image classifiers; the production classifier is selected
+from the held-out results using macro F1, with accuracy as a tie-breaker. SSDLite320 MobileNetV3-Large
+is a separate, unchanged object detector. The supplied archives have image-level folder labels but no
+bounding-box annotations, so no SSDLite retraining or detector metrics are reported.
+
+The current sample counts, train/validation split, per-class scores, confusion matrices, and model
+benchmarks are recorded in `backend/models_comparison.json` and regenerated report tables. Results
+must be read from those artifacts after training rather than copied from an earlier, unrelated evaluation.
+
+====================================================================================================
+2. END-TO-END SYSTEM ARCHITECTURE & FLOW DIAGRAMS
+====================================================================================================
+
+2.1 HIGH-LEVEL ARCHITECTURAL FLOWCHART
+----------------------------------------------------------------------------------------------------
+
+                +-------------------------------------------------------------+
+                |                    CLIENT LAYER (FRONTEND)                  |
+                |  React 19 + Vite + TailwindCSS + Recharts + Lucide Icons     |
+                |  - Live WebRTC Camera Stream & Shutter Frame Capture        |
+                |  - High-Resolution Drag & Drop Image File Upload            |
+                |  - Two-Classifier Head-to-Head Comparison Dashboard        |
+                |  - Metric Graphs Gallery & Historical Inspection Explorer   |
+                +------------------------------+------------------------------+
+                                               |
+                                    HTTP POST /api/upload
+                                    HTTP POST /api/compare
+                                               v
+                +-------------------------------------------------------------+
+                |                   API GATEWAY (FASTAPI)                     |
+                |  FastAPI + Uvicorn + Pydantic Validation + CORS Middleware   |
+                |  - Endpoint /api/upload (Async produce grading)             |
+                |  - Endpoint /api/compare (Dual-model consensus validation)  |
+                |  - Endpoint /api/models (Evaluation & Benchmark JSON)       |
+                |  - Endpoint /api/metric-graphs (High-DPI PNG Serving)       |
+                |  - Endpoint /api/results (Paginated database query)         |
+                +------------------------------+------------------------------+
+                                               |
+                                               v
+                +-------------------------------------------------------------+
+                |                  PREPROCESSING & VALIDATION                 |
+                |  - File Validation (JPEG, PNG, WEBP MIME type checking)     |
+                |  - Image Normalization (Resize to 256x256, Crop to 224x224) |
+                |  - Tensor Standardization (Mean: [0.485,0.456,0.406],       |
+                |                           Std:  [0.229,0.224,0.225])        |
+                +------------------------------+------------------------------+
+                                               |
+                                               v
+                +-------------------------------------------------------------+
+                |          STAGE 1: PAPAYA COLOR-PRESENCE FILTER              |
+                |  HSV Produce Chrominance Mask                               |
+                |  - Checks color-mask coverage (minimum 2.0% of image)       |
+                |  - Rejected images receive an invalid-produce response     |
+                |  - Accepted images are passed to an image classifier       |
+                +------------------------------+------------------------------+
+                                               |
+                        +----------------------+----------------------+
+                        |                                             |
+                        v                                             v
+        +-------------------------------+             +-------------------------------+
+        |    STAGE 2: MORPHOLOGICAL     |             |   STAGE 3: DEEP CONVOLUTION   |
+        |      COMPUTER VISION          |             |       NEURAL NETWORKS         |
+        |  - HSV Green Mask (Chlorophyll|             |  - EfficientNetV2-B2          |
+        |  - HSV Ripe Mask (Carotenoids)|             |    (Fused-MBConv + SE Attn)   |
+        |  - Necrotic Dark Mask (< 42V) |             |  - MobileNetV2                |
+        |  - Canny Lesion Edge Density  |             |    (Inverted Residual Blocks) |
+        |  - Laplacian Texture Variance |                     |  - Three image classifiers    |
+        |    (Surface roughness/decay)  |             |    (Ripen/Unripen/Defective)  |
+        +---------------+---------------+             +---------------+---------------+
+                        |                                             |
+                        +----------------------+----------------------+
+                                               |
+                                               v
+                +-------------------------------------------------------------+
+                |                 CLASSIFICATION OUTPUT                       |
+                |  - Softmax class probabilities                              |
+                |  - Optional two-classifier comparison                       |
+                |  - Class: Ripen / Unripen / Defective                       |
+                +------------------------------+------------------------------+
+                                               |
+                        +----------------------+----------------------+
+                        |                                             |
+                        v                                             v
+        +-------------------------------+             +-------------------------------+
+        |        PERSISTENCE LAYER      |             |         CLIENT RESPONSE       |
+        |  SQLite 3 ('agrovision.db')   |             |  JSON Payload with:           |
+        |  - SQLAlchemy ORM             |             |  - Predicted Class            |
+        |  - Image Metadata & UUIDs     |             |  - Confidence Score (%)       |
+        |  - Metric Scores & Latencies  |             |  - Supplementary CV scores    |
+        |  - Timestamps & Notes         |             |  - Classification history     |
+        +-------------------------------+             +-------------------------------+
+
+
+2.2 COMPONENT & TECHNOLOGY STACK SPECIFICATIONS
+----------------------------------------------------------------------------------------------------
+Layer             Technology                 Version / Description
+----------------------------------------------------------------------------------------------------
+Frontend UI       React.js                   19.0.0 (Functional Components + Hooks)
+Bundler & Dev     Vite                       Latest ESM Fast Bundler
+Styling           Tailwind CSS               Modern glassmorphic emerald-slate aesthetic
+Icons             Lucide-React               Vector iconography
+Visualization     Recharts                   2.x Responsive SVG charts
+WebRTC Camera     Navigator.mediaDevices     Real-time camera video stream & canvas frame grabber
+Backend API       FastAPI                    0.100+ (Asynchronous high-concurrency Python REST API)
+ASGI Server       Uvicorn                    Lightning-fast ASGI production server
+Deep Learning     PyTorch (torch)            2.x (Autograd, TorchScript, C++ backend)
+Vision Library    Torchvision                0.15+ (Transforms, SSDLite, MobileNet weights)
+Model Zoo         TIMM (timm)                PyTorch Image Models (Google EfficientNetV2)
+Computer Vision   OpenCV (cv2)               4.8+ (Color space conversion, Canny, Laplacian)
+Data & Math       NumPy & SciPy              1.24+ (Tensor operations, matrix computations)
+Image Processing  Pillow (PIL)               10.x (Image loading, resizing, synthetic data)
+Metrics           Scikit-Learn               1.3+ (Classification report, confusion matrix)
+Plotting          Matplotlib & Seaborn       3.8+ (High-DPI publication figures at 300 DPI)
+Database          SQLite 3                   Embedded zero-config relational database
+ORM               SQLAlchemy                 2.0+ Declarative database modeling & queries
+----------------------------------------------------------------------------------------------------
+
+
+2.3 DEEP LEARNING & COMPUTER VISION MULTI-STAGE PROCESSING PIPELINE
+----------------------------------------------------------------------------------------------------
+Stage 01: Image Acquisition & Conditioning
+  - Ingestion via Multipart Form Data from web camera snapshot or file upload.
+  - Verification of file integrity and conversion to 3-channel RGB color format.
+
+Stage 02: Dual-Stage Botanical & Quality Verification
+  - Color-space thresholding: Computes produce pixel ratio across Green [H:25-95], Ripe [H:5-35],
+    and Decay [H:4-28] ranges.
+  - HSV color-mask threshold: Rejects images with less than 2.0% produce-colored pixels.
+
+Stage 03: Handcrafted Morphological CV Extraction
+  - Color Score   : Derived from green_ratio and ripe_ratio foreground segmentation.
+  - Texture Score : Derived from Laplacian operator variance (var(Laplacian) / 3000.0) measuring
+                    abnormal surface roughness or softening lesions.
+  - Shape Score   : Derived from Canny edge density (40-130 thresholds) across foreground masks.
+
+Stage 04: Deep Neural Representation & Classification
+  - Preprocessed input tensor (1, 3, 224, 224) passed through convolutional backbones.
+  - Extraction of 1280-dim feature vectors (MobileNetV2) or 1408-dim feature vectors (EfficientNetV2).
+  - Softmax class probability distribution over {Ripen, Unripen, Defective}.
+
+Stage 05: Classification Output
+  - Return the predicted class, confidence score, and supplementary visual feature scores.
+  - The classifier does not estimate commercial grade, shelf life, or lesion location.
+
+====================================================================================================
+3. DEEP NEURAL NETWORK MODELS ARCHITECTURAL SPECIFICATIONS
+====================================================================================================
+
+3.1 MODEL 1: MOBILENETV2 (EDGE-OPTIMIZED CONVOLUTIONAL NETWORK)
+----------------------------------------------------------------------------------------------------
+Architectural Ancestry : Sandler et al., 2018 (Google Research)
+Primary Design Goal    : Ultra-fast edge sorting, minimal memory footprint, battery-powered IoT.
+Operational Role       : Edge-optimized image classifier; compared with EfficientNetV2-B2 on held-out data.
+Checkpoint File        : backend/agrovision_model.pt
+Key Architectural Building Blocks:
+  1. Inverted Residual Blocks: Shortcut connections link thin bottleneck layers (narrow -> wide -> narrow).
+  2. Depthwise Separable Convolutions: Splits standard 3x3 convolution into a 3x3 depthwise conv
+     (spatial filtering) followed by a 1x1 pointwise conv (channel combination). Reduces compute by 8x-9x.
+  3. Linear Bottlenecks: Disables non-linear activation (ReLU6) in bottleneck projections to preserve
+     manifold information.
+
+Network Topology & Modified Classifier Head:
+  - Input Layer        : Tensor shape (Batch, 3, 224, 224)
+  - Convolutional Stem : Conv2d(3 -> 32, stride 2) + BatchNorm2d + ReLU6
+  - Inverted Residuals : 17 Inverted Residual Bottleneck Blocks (t=6 expansion, channels up to 320)
+  - Global Pooling     : AdaptiveAvgPool2d(output_size=(1, 1)) -> 1280 features
+  - Custom Classifier  :
+      [0] Dropout(p=0.3)
+      [1] Linear(in_features=1280, out_features=256)
+      [2] BatchNorm1d(num_features=256)
+      [3] ReLU()
+      [4] Dropout(p=0.2)
+      [5] Linear(in_features=256, out_features=3) -> Logits [Ripen, Unripen, Defective]
+
+Architecture & Runtime Metrics:
+  - Total Trainable Parameters : 2,553,091 (2.55 Million)
+  - Current checkpoint size and measured CPU inference latency are recorded in models_comparison.json.
+
+
+3.2 MODEL 2: EFFICIENTNETV2-B2 (IMAGE CLASSIFIER)
+----------------------------------------------------------------------------------------------------
+Architectural Ancestry : Tan & Le, ICML 2021 (Google Research)
+Primary Design Goal    : State-of-the-art accuracy, progressive multi-scale learning, lesion separation.
+Operational Role       : Image classifier; production selection is determined by held-out metrics.
+Checkpoint File        : backend/agrovision_efficientnetv2_b2.pt
+Key Architectural Building Blocks:
+  1. Fused-MBConv Layers: Replaces early depthwise 3x3 conv and 1x1 expansion conv with a single
+     dense 3x3 conv in initial stages, accelerating training and hardware utilization.
+  2. Progressive Learning: Jointly adjusts image regularization and resolution during training.
+  3. Squeeze-and-Excitation (SE) Channel Attention: Dynamically recalibrates feature maps by
+     modeling interdependencies between convolutional channels (r=0.25 squeeze ratio).
+  4. Compound Scaling: Balanced scaling across depth, width, and resolution.
+
+Network Topology:
+  - Input Layer        : Tensor shape (Batch, 3, 224, 224)
+  - Stem               : Conv2d(3 -> 32, stride 2) with Hard-Swish / SiLU activation
+  - Stages 1-2         : Fused-MBConv Blocks (expand_ratio=1 and 4)
+  - Stages 3-6         : Standard MBConv Blocks with Squeeze-and-Excitation Attention
+  - Head Convolution   : 1x1 Conv2d -> 1408 feature channels
+  - Global Avg Pool    : Global Pooling -> 1408 dimensions
+  - Classifier Head    : Dropout(drop_rate=0.3) -> Linear(1408, 3)
+
+Architecture & Runtime Metrics:
+  - Total Trainable Parameters : 8,691,313 (8.69 Million)
+  - Current checkpoint size and measured CPU inference latency are recorded in models_comparison.json.
+
+
+3.3 AUXILIARY SSDLITE320 MOBILENETV3-LARGE (OBJECT DETECTOR; UNCHANGED)
+----------------------------------------------------------------------------------------------------
+Architectural Ancestry : Howard et al., ICCV 2019 (Google Research)
+Primary Design Goal    : Real-time object localization, bounding box regression, botanical gatekeeper.
+Operational Role       : Separate object detector, not retrained on the supplied image-level labels.
+Key Architectural Building Blocks:
+  1. Single-Shot MultiBox Detector (SSD) architecture optimized with lightweight SSDLite depthwise separable
+     prediction heads instead of heavy standard convolutions.
+  2. MobileNetV3-Large Backbone with Hard-Swish activations and lightweight SE blocks.
+  3. Multi-scale feature pyramids (Feature maps at 6 spatial resolutions: 20x20, 10x10, 5x5, 3x3, 2x2, 1x1)
+     enabling detection of both small surface rot spots and whole produce bodies.
+
+Detector evaluation metrics are unavailable; the supplied dataset contains no bounding-box labels.
+
+====================================================================================================
+4. DATASET COMPOSITION, SPLITS & PREPROCESSING
+====================================================================================================
+
+4.1 SUPPLIED DATASET
+----------------------------------------------------------------------------------------------------
+   - Root: D:\AGROVISION_PAPAYA_3CLASS
+   - Class folders: Ripen, Unripen, Defective.
+   - Uses the user-supplied image archives; no generated images are used for classifier training.
+   - The training loader records readable image counts, deduplicates identical image content, and
+     rejects a content hash that appears under multiple class labels.
+
+4.2 SAMPLE DISTRIBUTION & TRAIN/VALIDATION STRATIFICATION
+----------------------------------------------------------------------------------------------------
+   - 4,316 unique images remained after removing 2 same-class duplicate files and excluding all
+     182 files belonging to 91 exact-image hashes found under conflicting class labels.
+   - Class totals after conflict exclusion: Ripen 1,407; Unripen 1,496; Defective 1,413.
+   - Stratified split: 3,451 training and 865 held-out validation images (80/20 per class).
+   - Per-class split counts (train / validation): Ripen 1,125 / 282; Unripen 1,196 / 300;
+     Defective 1,130 / 283.
+   - Validation images are held out from parameter updates and used for model selection and metrics.
+
+4.3 DATA AUGMENTATION & NORMALIZATION PIPELINE
+----------------------------------------------------------------------------------------------------
+Training Transforms:
+  1. Resize to (256, 256) pixels using bilinear interpolation.
+  2. RandomResizedCrop to (224, 224) with scale factor range [0.8, 1.0].
+  3. RandomHorizontalFlip with probability p = 0.5.
+  4. RandomVerticalFlip with probability p = 0.3.
+  5. RandomAffine Rotation with degrees = +/- 25 degrees.
+  6. ColorJitter:
+       - Brightness variation : +/- 0.20
+       - Contrast variation   : +/- 0.20
+       - Saturation variation : +/- 0.20
+       - Hue variation        : +/- 0.05
+  7. ToTensor conversion (maps pixel intensities from [0, 255] to [0.0, 1.0]).
+  8. Channel Normalization using ImageNet statistical priors:
+       - Mean : [0.485, 0.456, 0.406]
+       - Std  : [0.229, 0.224, 0.225]
+
+Validation Transforms:
+  1. Resize to (256, 256) pixels.
+  2. CenterCrop to (224, 224) pixels.
+  3. ToTensor conversion.
+  4. Channel Normalization (Mean: [0.485, 0.456, 0.406], Std: [0.229, 0.224, 0.225]).
+
+====================================================================================================
+5. TRAINING HYPERPARAMETERS & OPTIMIZATION CONFIGURATION
+====================================================================================================
+
+5.1 HYPERPARAMETERS MATRIX
+----------------------------------------------------------------------------------------------------
+Hyperparameter                Value / Setting           Theoretical Rationale
+----------------------------------------------------------------------------------------------------
+Base Optimizer                AdamW                     Decoupled weight decay prevents overfitting
+Initial Learning Rate (eta)   3e-4 (0.0003)             Optimal initial convergence rate for CNN transfer
+Weight Decay (L2 penalty)     1e-4 (0.0001)             Regularization on convolutional kernel weights
+Batch Size                    16                        Balanced stochastic gradient estimation
+Total Training Epochs         10 Epochs                 Sufficient for transfer learning convergence
+Phase 1: Warmup Epochs        3 Epochs                  Classifier head training (backbone frozen)
+Phase 2: Fine-Tuning Epochs   7 Epochs                  End-to-end full network fine-tuning
+LR Scheduler                  CosineAnnealingLR         Smooth, non-oscillating learning rate decay
+Scheduler T_max               10                        Decays to minimum learning rate at epoch 10
+Loss Criterion                Weighted Focal Loss       Combats class imbalance & suppresses easy negatives
+Focal Parameter Gamma (gamma) 1.5                       Focusing factor on hard, ambiguous lesions
+Class Weighting (alpha)       Inverse Train Frequency   Computed from current training split
+Deterministic Seed            42                        Strict reproducibility across PyTorch, NumPy, Python
+Target Compute Hardware       CPU / CUDA (Auto-detect)  Full compatibility across server and edge
+----------------------------------------------------------------------------------------------------
+
+5.2 TWO-PHASE TRANSFER LEARNING STRATEGY
+----------------------------------------------------------------------------------------------------
+Phase 1: Classifier Head Warming (Epochs 1 to 3)
+  - In MobileNetV2: 'model.features' parameters set to requires_grad = False.
+  - In EfficientNetV2: 'model.conv_stem' and 'model.blocks' parameters set to requires_grad = False.
+  - Only the randomly initialized dense classification layers receive gradient updates.
+  - Prevents large early classification gradients from destabilizing pre-trained ImageNet weights.
+
+Phase 2: Full Network Fine-Tuning (Epochs 4 to 10)
+  - All layers unfrozen (for p in model.parameters(): p.requires_grad = True).
+  - CosineAnnealingLR scheduler engaged to gently adapt low-level convolutional filters to botanical
+    texture and chlorophyll/carotenoid pigmentation features.
+
+====================================================================================================
+6. EMPIRICAL RESULTS & EVALUATION METRICS
+====================================================================================================
+
+6.1 CLASSIFIER COMPARISON AND HELD-OUT RESULTS
+----------------------------------------------------------------------------------------------------
+The current metrics are produced from the held-out split by backend/train.py and stored in
+backend/models_comparison.json. The generated benchmark, class-wise and confusion-matrix tables are
+in backend/metric_graphs/. Do not use prior benchmark values in this document; they described a
+different, smaller dataset and are not results for the supplied papaya images.
+
+Three image classifiers are trained and compared: MobileNetV2, EfficientNetV2-B2, and ResNet50. The
+selected classifier maximizes held-out macro F1, using accuracy as the tie-breaker. SSDLite320
+MobileNetV3-Large remains an unchanged, pretrained auxiliary object detector. It is not evaluated or
+reported as an object detector because this dataset contains no bounding-box annotations.
+
+6.2 PER-CLASS METRICS AND CONFUSION MATRICES
+----------------------------------------------------------------------------------------------------
+The class supports, precision, recall, F1-scores, and confusion matrices are written to the current
+models_comparison.json and rendered in the generated metric tables. Matrix row/column order follows
+[Ripen, Unripen, Defective]; rows are true labels and columns are predicted labels.
+
+6.3 TRAINING HISTORY
+----------------------------------------------------------------------------------------------------
+Per-epoch training and validation loss/accuracy for all three classifiers are recorded in
+models_comparison.json and plotted by generate_metric_graphs.py. Only the held-out validation split
+is used for reported evaluation and model selection. No cross-validation or detector metrics are
+claimed unless separately measured and explicitly generated.
+The optional AGROVISION_NUM_WORKERS environment variable limits DataLoader concurrency (0-4,
+bounded by the CPU count); zero workers were used for the memory-constrained CPU-only ResNet50 run.
+
+7. MATHEMATICAL FORMULAS & THEORETICAL FOUNDATIONS
+====================================================================================================
+
+7.1 CLASSIFICATION PERFORMANCE METRICS
+----------------------------------------------------------------------------------------------------
+Let K = 3 represent the set of classes {Ripen, Unripen, Defective}.
+For each class i in {1, ..., K}:
+  - TP_i (True Positives)  : Correctly predicted instances of class i.
+  - FP_i (False Positives) : Instances incorrectly predicted as class i.
+  - FN_i (False Negatives) : True instances of class i incorrectly predicted as another class.
+  - TN_i (True Negatives)  : Instances correctly predicted as not belonging to class i.
+
+1. Overall Accuracy:
+                       \sum_{i=1}^{K} C_{ii}
+     Accuracy = ------------------------------------
+                 \sum_{i=1}^{K} \sum_{j=1}^{K} C_{ij}
+   where C_{ij} denotes the confusion matrix entry at row i (true class) and column j (predicted class).
+
+2. Class-Specific Precision (Positive Predictive Value):
+                     TP_i
+     Precision_i = -----------
+                   TP_i + FP_i
+
+3. Class-Specific Recall (Sensitivity / True Positive Rate):
+                  TP_i
+     Recall_i = -----------
+                TP_i + FN_i
+
+4. Class-Specific F1-Score (Harmonic Mean):
+                      Precision_i * Recall_i
+     F1_i = 2 * ----------------------------------
+                    Precision_i + Recall_i
+
+5. Macro-Averaged F1-Score (Unweighted Arithmetic Mean across classes):
+                    1    K
+     Macro_F1 = --- * \sum F1_i
+                    K   i=1
+
+6. Weighted F1-Score (Support-weighted Mean across classes):
+                      K
+     Weighted_F1 = \sum ( N_i / N ) * F1_i
+                     i=1
+   where N_i is the ground-truth sample count (support) for class i, and N = \sum N_i.
+
+
+7.2 SOFTMAX ACTIVATION & PROBABILITY CALIBRATION
+----------------------------------------------------------------------------------------------------
+For raw unnormalized network output logits z = [z_1, z_2, z_3]^T in R^3:
+                          exp(z_i)
+     p_i = sigma(z)_i = -----------------      for i in {1, 2, 3}
+                        \sum_{j=1}^{3} exp(z_j)
+
+   Properties:
+     (1) 0 < p_i < 1 for all i
+     (2) \sum_{i=1}^{3} p_i = 1.0
+
+
+7.3 MULTI-CLASS CROSS-ENTROPY LOSS
+----------------------------------------------------------------------------------------------------
+For ground-truth one-hot label vector y and predicted probabilities p:
+                K
+     L_CE = - \sum y_i * log(p_i)
+               i=1
+
+
+7.4 CLASS-WEIGHTED FOCAL LOSS FORMULATION
+----------------------------------------------------------------------------------------------------
+To resolve moderate class imbalance and dynamically down-weight the loss assigned to easy produce
+samples, AgroVision implements a customized Focal Loss criterion:
+
+     L_FL(p_t) = - alpha_t * (1 - p_t)^gamma * log(p_t)
+
+   Where:
+     - p_t is the model's estimated probability for the true class:
+             p_t = exp( - L_CE )
+     - gamma >= 0 is the tunable focusing parameter (set to gamma = 1.5 in training).
+       When gamma = 0, Focal Loss is mathematically equivalent to standard Cross-Entropy.
+       When gamma > 0, the modulating factor (1 - p_t)^gamma approaches 0 as p_t -> 1,
+       suppressing easy examples and directing gradient updates to borderline ambiguous lesions.
+     - alpha_t is the inverse class frequency weighting factor:
+                     K
+         alpha_c = ----- * ------------------------
+                    \sum     1 / (N_c + epsilon)
+   Empirical weights assigned:
+     Ripen (c=0), Unripen (c=1), Defective (c=2): weights computed from current training counts.
+
+
+7.5 COSINE ANNEALING LEARNING RATE SCHEDULE
+----------------------------------------------------------------------------------------------------
+The learning rate eta_t at epoch t in {1, ..., T_max} is governed by:
+
+     eta_t = eta_min + 0.5 * (eta_max - eta_min) * ( 1 + cos( (t / T_max) * pi ) )
+
+   Where:
+     - eta_max = 0.0003 (Initial peak learning rate)
+     - eta_min = 0.0    (Terminal minimum learning rate)
+     - T_max   = 10     (Total fine-tuning epoch horizon)
+   This schedule allows aggressive exploration in early fine-tuning followed by smooth asymptotic
+   descent into stable local minima.
+
+
+7.6 OBJECT DETECTION EVALUATION FORMULAS (SSDLITE320)
+----------------------------------------------------------------------------------------------------
+1. Intersection over Union (IoU):
+     For a predicted bounding box B_p and ground-truth box B_gt:
+               Area( B_p \cap B_gt )
+     IoU = -----------------------------
+               Area( B_p \cup B_gt )
+
+2. Average Precision (AP):
+     Calculated as the area under the interpolated Precision-Recall curve p(r):
+              1
+     AP = \int  p(r) dr
+              0
+
+3. Mean Average Precision (mAP):
+                     1    C
+     mAP = --- * \sum AP_c
+                     C   c=1
+
+
+7.7 COMPUTER VISION HANDCRAFTED MORPHOLOGICAL METRIC FORMULATIONS
+----------------------------------------------------------------------------------------------------
+1. HSV Color Conversion:
+   Given normalized RGB values in [0, 1]:
+     V = max(R, G, B)
+     Delta = V - min(R, G, B)
+     S = 0 if V == 0 else (Delta / V)
+     H = 60 * ( (G - B)/Delta mod 6 ) if V == R
+         60 * ( (B - R)/Delta + 2 )   if V == G
+         60 * ( (R - G)/Delta + 4 )   if V == B
+
+2. Foreground Mask Segmentation:
+   Given grayscale image I_gray, Gaussian blurring with a 5x5 kernel followed by binary thresholding:
+     M_FG(x, y) = 1 if ( I_blur(x, y) < 245 ) else 0
+
+3. Necrotic Lesion Ratio:
+   Extracts dark sunken pixels within the foreground representing fungal anthracnose or bacterial rot:
+     M_necrotic(x, y) = 1 if [ V(x,y) < 42 and S(x,y) > 15 and M_FG(x,y) == 1 ] else 0
+                         \sum M_necrotic(x, y)
+     R_necrotic = ------------------------------------
+                         \sum M_FG(x, y)
+
+4. Laplacian Texture Variance (Surface Roughness Metric):
+   The discrete 2D Laplacian operator computes second spatial derivatives:
+     \nabla^2 I(x, y) = [ I(x+1, y) + I(x-1, y) + I(x, y+1) + I(x, y-1) ] - 4 * I(x, y)
+   The variance across all M x N foreground pixels measures surface tissue firmness vs rot:
+                 1
+     sigma^2 = ----- \sum_{x, y} ( \nabla^2 I(x, y) - mu )^2
+                N_FG
+
+5. Canny Lesion Edge Density:
+   Measures localized high-frequency edge discontinuities caused by necrotic lesion borders:
+                         \sum_{x, y \in FG} I_Canny(x, y)
+     rho_edge = --------------------------------------------------
+                                   N_FG
+
+====================================================================================================
+8. GENERATED METRIC PLOTS AND TABLES
+====================================================================================================
+Charts and tables are generated from backend/models_comparison.json after training and saved under
+backend/metric_graphs/. The outputs include classifier training/evaluation charts, comparative
+held-out benchmarks, per-class scores, and confusion-matrix tables. Exact file inventory and values
+are defined by the current generator scripts and artifacts; no static historical values are used.
+SSDLite detector charts and scores are intentionally omitted because there are no bounding-box labels.
+
+====================================================================================================
+9. CLASSIFICATION LABELS AND LIMITATIONS
+====================================================================================================
+The image classifiers return one of three dataset labels: Ripen, Unripen, or Defective. These are
+classification labels, not commercial grades. The application does not provide validated shelf-life,
+market-price, storage, lesion-localization, or food-safety assessments. Supplementary color, texture,
+and shape scores are image-derived heuristics and must not be interpreted as validated grading or
+safety measurements.
+
+====================================================================================================
+10. DATABASE SCHEMA & API SPECIFICATIONS
+====================================================================================================
+
+10.1 RELATIONAL DATABASE SCHEMA (SQLite 3 - Table: 'classifications')
+----------------------------------------------------------------------------------------------------
+Column Name         Data Type          Constraints              Description
+----------------------------------------------------------------------------------------------------
+id                  VARCHAR(36)        PRIMARY KEY, NOT NULL    UUIDv4 Unique Identification String
+image_filename      VARCHAR(255)       NOT NULL                 Original uploaded image filename
+image_url           VARCHAR(255)       NOT NULL                 Relative URL path to stored JPEG/PNG
+predicted_class     VARCHAR(50)        NOT NULL                 'Ripen', 'Unripen', or 'Defective'
+confidence_score    FLOAT              NOT NULL                 Calibrated classification posterior [0, 1]
+color_score         FLOAT              NOT NULL                 Handcrafted CV Color Score [0, 1]
+texture_score       FLOAT              NOT NULL                 Laplacian Texture Variance Score [0, 1]
+shape_score         FLOAT              NOT NULL                 Canny Edge Contour Score [0, 1]
+processing_time_ms  INTEGER            NOT NULL                 End-to-end inference latency in ms
+model_name          VARCHAR(100)       DEFAULT 'EfficientNet'   Engine used ('EfficientNetV2-B2' / 'MobileNetV2')
+created_at          DATETIME           DEFAULT utcnow           ISO-8601 Timestamp of classification
+notes               TEXT               NULLABLE                 Operator comments or harvest notes
+----------------------------------------------------------------------------------------------------
+
+10.2 CORE REST API ENDPOINTS
+----------------------------------------------------------------------------------------------------
+Method  Path                 Payload / Query Params             Response Object
+----------------------------------------------------------------------------------------------------
+POST    /api/upload          file: File, model_name: string     Classification Record (JSON)
+POST    /api/compare         file: File (multipart/form-data)   Per-classifier predictions & benchmark metrics
+GET     /api/models          None                               Two-classifier comparison JSON & epoch histories
+GET     /api/metric-graphs   None                               List of current PNG graph metadata records
+GET     /api/results         page: int, limit: int, filter: str Paginated historical inspection records
+GET     /api/results/{id}    id: string                         Single classification inspection detail
+DELETE  /api/results/{id}    id: string                         Deletion status & file cleanup
+GET     /api/stats           None                               Aggregate counts and quality percentages
+GET     /api/samples         None                               Pre-loaded verification sample images
+----------------------------------------------------------------------------------------------------
+
+====================================================================================================
+11. VERIFICATION & RUNTIME INSTRUCTIONS
+====================================================================================================
+To run or re-generate all metrics, graphs, and services:
+
+1. Backend Service Launch:
+   cd AGRO/backend
+   uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+2. Frontend UI Launch:
+   cd AGRO/frontend
+   npm run dev
+
+3. Re-train & Benchmark Models:
+   cd AGRO/backend
+   python train.py --dataset-root D:\AGROVISION_PAPAYA_3CLASS
+   (Saves checkpoints, model_meta.json, and models_comparison.json)
+
+4. Generate Current Charts and Tables:
+   cd AGRO/backend
+   python generate_metric_graphs.py
+   python generate_paper_tables.py
+   (Outputs are saved to AGRO/backend/metric_graphs/)
+
+5. Generate Word and PDF Evaluation Reports:
+   cd AGRO/backend
+   python generate_evaluation_docx.py
+
+====================================================================================================
+END OF SYSTEM ARCHITECTURE & EVALUATION SPECIFICATION
+====================================================================================================

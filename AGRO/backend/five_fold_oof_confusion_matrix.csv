@@ -1,0 +1,10 @@
+model,true_class,predicted_Ripen,predicted_Unripen,predicted_Defective
+Baseline CNN,Ripen,1263,57,87
+Baseline CNN,Unripen,11,1484,1
+Baseline CNN,Defective,63,0,1350
+EfficientNetV2-B2,Ripen,1362,28,17
+EfficientNetV2-B2,Unripen,16,1479,1
+EfficientNetV2-B2,Defective,16,1,1396
+MobileNetV2,Ripen,1371,27,9
+MobileNetV2,Unripen,13,1483,0
+MobileNetV2,Defective,28,1,1384

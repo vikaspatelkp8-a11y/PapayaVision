@@ -1,0 +1,239 @@
+{
+  "title": "AgroVision Statistical Confidence Intervals Benchmark",
+  "confidence_level": 0.95,
+  "confidence_percentage": "95%",
+  "dataset_summary": {
+    "validation_split_n": 865,
+    "total_dataset_n": 4316,
+    "classes": [
+      "Ripen",
+      "Unripen",
+      "Defective"
+    ]
+  },
+  "validation_split_results": {
+    "efficientnetv2_b2": {
+      "name": "EfficientNetV2-B2",
+      "accuracy": {
+        "correct": 848,
+        "total": 865,
+        "accuracy_pct": 98.03,
+        "wilson_ci": [
+          0.9688,
+          0.9877
+        ],
+        "wilson_ci_pct": [
+          "96.88%",
+          "98.77%"
+        ],
+        "agresti_coull_ci": [
+          0.9685,
+          0.9879
+        ],
+        "wald_ci": [
+          0.9711,
+          0.9896
+        ]
+      },
+      "f1_scores": {
+        "macro_f1": 0.9802,
+        "macro_f1_bootstrap_ci": [
+          0.9702,
+          0.9893
+        ],
+        "weighted_f1": 0.9803,
+        "weighted_f1_bootstrap_ci": [
+          0.971,
+          0.9896
+        ],
+        "per_class": {
+          "Ripen": {
+            "f1": 0.9734,
+            "bootstrap_ci": [
+              0.959,
+              0.9861
+            ],
+            "recall": 0.9752,
+            "wilson_recall_ci": [
+              0.9497,
+              0.9879
+            ]
+          },
+          "Unripen": {
+            "f1": 0.9849,
+            "bootstrap_ci": [
+              0.9744,
+              0.9935
+            ],
+            "recall": 0.9867,
+            "wilson_recall_ci": [
+              0.9662,
+              0.9948
+            ]
+          },
+          "Defective": {
+            "f1": 0.9823,
+            "bootstrap_ci": [
+              0.9705,
+              0.9925
+            ],
+            "recall": 0.9788,
+            "wilson_recall_ci": [
+              0.9545,
+              0.9902
+            ]
+          }
+        }
+      }
+    },
+    "mobilenet_v2": {
+      "name": "MobileNetV2",
+      "accuracy": {
+        "correct": 851,
+        "total": 865,
+        "accuracy_pct": 98.38,
+        "wilson_ci": [
+          0.973,
+          0.9903
+        ],
+        "wilson_ci_pct": [
+          "97.30%",
+          "99.03%"
+        ],
+        "agresti_coull_ci": [
+          0.9728,
+          0.9906
+        ],
+        "wald_ci": [
+          0.9754,
+          0.9922
+        ]
+      },
+      "f1_scores": {
+        "macro_f1": 0.9838,
+        "macro_f1_bootstrap_ci": [
+          0.9747,
+          0.9919
+        ],
+        "weighted_f1": 0.9838,
+        "weighted_f1_bootstrap_ci": [
+          0.9747,
+          0.9919
+        ],
+        "per_class": {
+          "Ripen": {
+            "f1": 0.9753,
+            "bootstrap_ci": [
+              0.9613,
+              0.9875
+            ],
+            "recall": 0.9823,
+            "wilson_recall_ci": [
+              0.9592,
+              0.9924
+            ]
+          },
+          "Unripen": {
+            "f1": 0.9849,
+            "bootstrap_ci": [
+              0.9741,
+              0.9937
+            ],
+            "recall": 0.9833,
+            "wilson_recall_ci": [
+              0.9616,
+              0.9929
+            ]
+          },
+          "Defective": {
+            "f1": 0.9911,
+            "bootstrap_ci": [
+              0.9825,
+              0.9982
+            ],
+            "recall": 0.9859,
+            "wilson_recall_ci": [
+              0.9642,
+              0.9945
+            ]
+          }
+        }
+      }
+    },
+    "baseline_cnn": {
+      "name": "Baseline CNN",
+      "accuracy": {
+        "correct": 823,
+        "total": 865,
+        "accuracy_pct": 95.14,
+        "wilson_ci": [
+          0.935,
+          0.9639
+        ],
+        "wilson_ci_pct": [
+          "93.50%",
+          "96.39%"
+        ],
+        "agresti_coull_ci": [
+          0.9349,
+          0.964
+        ],
+        "wald_ci": [
+          0.9371,
+          0.9658
+        ]
+      },
+      "f1_scores": {
+        "macro_f1": 0.9502,
+        "macro_f1_bootstrap_ci": [
+          0.935,
+          0.9643
+        ],
+        "weighted_f1": 0.9511,
+        "weighted_f1_bootstrap_ci": [
+          0.9361,
+          0.9652
+        ],
+        "per_class": {
+          "Ripen": {
+            "f1": 0.9239,
+            "bootstrap_ci": [
+              0.8998,
+              0.9456
+            ],
+            "recall": 0.9078,
+            "wilson_recall_ci": [
+              0.8683,
+              0.9363
+            ]
+          },
+          "Unripen": {
+            "f1": 0.9917,
+            "bootstrap_ci": [
+              0.9837,
+              0.9983
+            ],
+            "recall": 1.0,
+            "wilson_recall_ci": [
+              0.9874,
+              1.0
+            ]
+          },
+          "Defective": {
+            "f1": 0.935,
+            "bootstrap_ci": [
+              0.9128,
+              0.9549
+            ],
+            "recall": 0.9435,
+            "wilson_recall_ci": [
+              0.9101,
+              0.9649
+            ]
+          }
+        }
+      }
+    }
+  },
+  "kfold_stability_results": {}
+}

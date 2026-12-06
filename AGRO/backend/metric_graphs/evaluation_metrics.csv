@@ -1,0 +1,10 @@
+model,class,precision,recall,f1,support
+EfficientNetV2-B2,Ripen,0.972,0.975,0.973,282
+EfficientNetV2-B2,Unripen,0.983,0.987,0.985,300
+EfficientNetV2-B2,Defective,0.986,0.979,0.982,283
+MobileNetV2,Ripen,0.969,0.982,0.975,282
+MobileNetV2,Unripen,0.987,0.983,0.985,300
+MobileNetV2,Defective,0.996,0.986,0.991,283
+Baseline CNN,Ripen,0.941,0.908,0.924,282
+Baseline CNN,Unripen,0.984,1.0,0.992,300
+Baseline CNN,Defective,0.927,0.943,0.935,283

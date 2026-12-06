@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "Ripen",
+    "Unripen",
+    "Defective"
+  ],
+  "class_to_idx": {
+    "Ripen": 0,
+    "Unripen": 1,
+    "Defective": 2
+  },
+  "best_model": "mobilenet_v2",
+  "best_val_acc": 0.9838,
+  "macro_f1": 0.9838
+}

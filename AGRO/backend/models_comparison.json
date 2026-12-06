@@ -1,0 +1,453 @@
+{
+  "models": {
+    "efficientnetv2_b2": {
+      "id": "efficientnetv2_b2",
+      "name": "EfficientNetV2-B2",
+      "best_val_acc": 0.9803,
+      "accuracy_pct": 98.03,
+      "macro_f1": 0.9802,
+      "weighted_f1": 0.9804,
+      "latency_ms": 2.85,
+      "latency_device": "cuda",
+      "total_params": 8691313,
+      "params_million": 8.69,
+      "model_size_mb": 33.66,
+      "confusion_matrix": [
+        [
+          275,
+          3,
+          4
+        ],
+        [
+          4,
+          296,
+          0
+        ],
+        [
+          4,
+          2,
+          277
+        ]
+      ],
+      "per_class": {
+        "Ripen": {
+          "precision": 0.972,
+          "recall": 0.975,
+          "f1": 0.973,
+          "support": 282
+        },
+        "Unripen": {
+          "precision": 0.983,
+          "recall": 0.987,
+          "f1": 0.985,
+          "support": 300
+        },
+        "Defective": {
+          "precision": 0.986,
+          "recall": 0.979,
+          "f1": 0.982,
+          "support": 283
+        }
+      },
+      "history": {
+        "epochs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "train_loss": [
+          0.3085,
+          0.1731,
+          0.107,
+          0.2404,
+          0.0804,
+          0.048,
+          0.0239,
+          0.0214,
+          0.0149,
+          0.0132
+        ],
+        "val_loss": [
+          0.145,
+          0.0976,
+          0.0795,
+          0.0511,
+          0.0386,
+          0.0513,
+          0.0233,
+          0.0238,
+          0.0218,
+          0.0206
+        ],
+        "train_acc": [
+          86.9,
+          92.6,
+          95.1,
+          90.1,
+          95.2,
+          97.0,
+          97.9,
+          98.4,
+          98.6,
+          98.8
+        ],
+        "val_acc": [
+          93.4,
+          95.3,
+          96.3,
+          97.2,
+          97.2,
+          96.6,
+          97.8,
+          98.0,
+          97.9,
+          98.0
+        ],
+        "val_macro_f1": [
+          0.9338,
+          0.9525,
+          0.9628,
+          0.9722,
+          0.972,
+          0.9665,
+          0.9778,
+          0.9802,
+          0.9791,
+          0.9802
+        ]
+      },
+      "badge": "EfficientNet Classifier",
+      "description": "ImageNet-pretrained EfficientNetV2-B2 fine-tuned for papaya ripeness and defect classification.",
+      "specs": {
+        "architecture": "EfficientNetV2-B2",
+        "backbone": "Fused-MBConv and MBConv stages with squeeze-and-excitation",
+        "input_resolution": "224 x 224 px",
+        "attention": "Squeeze-and-excitation",
+        "deployment_target": "Server-side and workstation image classification",
+        "latency_tier": "Inference latency measured on the current training device",
+        "memory_tier": "Checkpoint size reported in the current evaluation"
+      }
+    },
+    "mobilenet_v2": {
+      "id": "mobilenet_v2",
+      "name": "MobileNetV2",
+      "best_val_acc": 0.9838,
+      "accuracy_pct": 98.38,
+      "macro_f1": 0.9838,
+      "weighted_f1": 0.9838,
+      "latency_ms": 1.4,
+      "latency_device": "cuda",
+      "total_params": 2227715,
+      "params_million": 2.23,
+      "model_size_mb": 8.74,
+      "confusion_matrix": [
+        [
+          277,
+          4,
+          1
+        ],
+        [
+          5,
+          295,
+          0
+        ],
+        [
+          4,
+          0,
+          279
+        ]
+      ],
+      "per_class": {
+        "Ripen": {
+          "precision": 0.969,
+          "recall": 0.982,
+          "f1": 0.975,
+          "support": 282
+        },
+        "Unripen": {
+          "precision": 0.987,
+          "recall": 0.983,
+          "f1": 0.985,
+          "support": 300
+        },
+        "Defective": {
+          "precision": 0.996,
+          "recall": 0.986,
+          "f1": 0.991,
+          "support": 283
+        }
+      },
+      "history": {
+        "epochs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "train_loss": [
+          0.2415,
+          0.1124,
+          0.0917,
+          0.0953,
+          0.0552,
+          0.0473,
+          0.0311,
+          0.0297,
+          0.0242,
+          0.0193
+        ],
+        "val_loss": [
+          0.1288,
+          0.093,
+          0.0751,
+          0.0348,
+          0.0236,
+          0.0213,
+          0.0198,
+          0.0171,
+          0.0151,
+          0.0154
+        ],
+        "train_acc": [
+          85.9,
+          93.1,
+          93.2,
+          92.5,
+          95.6,
+          96.2,
+          97.4,
+          97.5,
+          98.1,
+          98.3
+        ],
+        "val_acc": [
+          93.8,
+          94.6,
+          94.9,
+          98.3,
+          97.9,
+          98.4,
+          98.2,
+          98.3,
+          98.3,
+          98.4
+        ],
+        "val_macro_f1": [
+          0.9363,
+          0.9447,
+          0.9483,
+          0.9825,
+          0.9791,
+          0.9838,
+          0.9814,
+          0.9827,
+          0.9826,
+          0.9838
+        ]
+      },
+      "badge": "Best Held-Out Classifier",
+      "description": "ImageNet-pretrained MobileNetV2 fine-tuned for papaya ripeness and defect classification.",
+      "specs": {
+        "architecture": "MobileNetV2",
+        "backbone": "Inverted residual bottleneck blocks",
+        "input_resolution": "224 x 224 px",
+        "attention": "No explicit attention; uses depthwise convolutions",
+        "deployment_target": "Lightweight image classification and edge deployment",
+        "latency_tier": "Inference latency measured on the current training device",
+        "memory_tier": "Checkpoint size reported in the current evaluation"
+      }
+    },
+    "baseline_cnn": {
+      "id": "baseline_cnn",
+      "name": "Baseline CNN",
+      "best_val_acc": 0.9514,
+      "accuracy_pct": 95.14,
+      "macro_f1": 0.9504,
+      "weighted_f1": 0.9512,
+      "latency_ms": 0.76,
+      "latency_device": "cuda",
+      "total_params": 389667,
+      "params_million": 0.39,
+      "model_size_mb": 1.5,
+      "confusion_matrix": [
+        [
+          256,
+          5,
+          21
+        ],
+        [
+          0,
+          300,
+          0
+        ],
+        [
+          16,
+          0,
+          267
+        ]
+      ],
+      "per_class": {
+        "Ripen": {
+          "precision": 0.941,
+          "recall": 0.908,
+          "f1": 0.924,
+          "support": 282
+        },
+        "Unripen": {
+          "precision": 0.984,
+          "recall": 1.0,
+          "f1": 0.992,
+          "support": 300
+        },
+        "Defective": {
+          "precision": 0.927,
+          "recall": 0.943,
+          "f1": 0.935,
+          "support": 283
+        }
+      },
+      "history": {
+        "epochs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "train_loss": [
+          0.1876,
+          0.149,
+          0.1295,
+          0.1122,
+          0.1103,
+          0.1014,
+          0.0912,
+          0.0834,
+          0.0833,
+          0.0727
+        ],
+        "val_loss": [
+          0.0967,
+          0.1249,
+          0.0901,
+          0.1012,
+          0.1048,
+          0.0841,
+          0.0672,
+          0.0696,
+          0.0754,
+          0.0606
+        ],
+        "train_acc": [
+          84.6,
+          87.5,
+          89.7,
+          91.0,
+          90.9,
+          91.7,
+          92.4,
+          92.9,
+          92.8,
+          93.6
+        ],
+        "val_acc": [
+          91.7,
+          91.0,
+          93.4,
+          90.6,
+          92.9,
+          94.3,
+          94.3,
+          94.7,
+          94.1,
+          95.1
+        ],
+        "val_macro_f1": [
+          0.9151,
+          0.905,
+          0.9327,
+          0.9043,
+          0.9288,
+          0.9418,
+          0.9419,
+          0.9454,
+          0.9397,
+          0.9504
+        ]
+      },
+      "badge": "Baseline Classifier",
+      "description": "Small four-stage convolutional network trained from scratch as a baseline.",
+      "specs": {
+        "architecture": "Four-stage convolutional neural network",
+        "backbone": "32/64/128/256-channel convolutional feature stages",
+        "input_resolution": "224 x 224 px",
+        "attention": "None",
+        "deployment_target": "Baseline comparison and lightweight image classification",
+        "latency_tier": "Inference latency measured on the current training device",
+        "memory_tier": "Checkpoint size reported in the current evaluation"
+      }
+    }
+  },
+  "best_model": {
+    "id": "mobilenet_v2",
+    "name": "MobileNetV2",
+    "badge": "Best Held-Out Model",
+    "accuracy_pct": 98.38,
+    "macro_f1": 0.9838,
+    "latency_ms": 1.4,
+    "reason": "MobileNetV2 achieved the highest held-out macro F1 on the shared validation split."
+  },
+  "classes": [
+    "Ripen",
+    "Unripen",
+    "Defective"
+  ],
+  "class_to_idx": {
+    "Ripen": 0,
+    "Unripen": 1,
+    "Defective": 2
+  },
+  "dataset_summary": {
+    "dataset_name": "Papaya_Dataset",
+    "total_images": 4316,
+    "train_size": 3451,
+    "val_size": 865,
+    "class_distribution": {
+      "Ripen": 1407,
+      "Unripen": 1496,
+      "Defective": 1413
+    },
+    "cross_class_conflict_hashes": 91,
+    "cross_class_conflict_images_excluded": 182,
+    "same_class_duplicate_images_removed": 2,
+    "train_distribution": {
+      "Ripen": 1125,
+      "Unripen": 1196,
+      "Defective": 1130
+    },
+    "validation_distribution": {
+      "Ripen": 282,
+      "Unripen": 300,
+      "Defective": 283
+    }
+  },
+  "last_trained_at": "2026-11-12T17:06:20.661346"
+}
